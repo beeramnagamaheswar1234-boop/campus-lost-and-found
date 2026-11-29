@@ -9,3 +9,4 @@ const claimSchema = new mongoose.Schema({
 }, { timestamps: true });
 claimSchema.index({ item: 1, claimant: 1 }, { unique: true });
 module.exports = mongoose.model("Claim", claimSchema);
+

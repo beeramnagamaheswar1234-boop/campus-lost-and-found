@@ -1,53 +1,128 @@
-<<<<<<< HEAD
-const router=require("express").Router();const {protect,adminOnly}=require("../middleware/auth");const User=require("../models/User");const Item=require("../models/Item");const Claim=require("../models/Claim");
-router.use(protect,adminOnly);
-router.get("/stats",async(req,res,next)=>{try{const [users,items,lost,found,pendingClaims,approvedClaims]=await Promise.all([User.countDocuments(),Item.countDocuments(),Item.countDocuments({type:"lost"}),Item.countDocuments({type:"found"}),Claim.countDocuments({status:"pending"}),Claim.countDocuments({status:"approved"})]);res.json({success:true,stats:{users,items,lost,found,pendingClaims,approvedClaims}});}catch(e){next(e);}});
-router.get("/items",async(req,res,next)=>{try{const items=await Item.find().populate("reportedBy","name email").sort({createdAt:-1});res.json({success:true,items});}catch(e){next(e);}});
-router.get("/claims",async(req,res,next)=>{try{const claims=await Claim.find().populate("item").populate("claimant","name email").sort({createdAt:-1});res.json({success:true,claims});}catch(e){next(e);}});
-router.patch("/items/:id/status",async(req,res,next)=>{try{const {status}=req.body;if(!["active","claimed","closed"].includes(status))return res.status(400).json({success:false,message:"Invalid item status"});const item=await Item.findByIdAndUpdate(req.params.id,{status},{new:true});if(!item)return res.status(404).json({success:false,message:"Item not found"});res.json({success:true,item});}catch(e){next(e);}});
-module.exports=router;
-=======
+
 const router = require("express").Router();
+
 const User = require("../models/User");
 const Item = require("../models/Item");
 const Claim = require("../models/Claim");
 const { protect, adminOnly } = require("../middleware/auth");
 
 router.use(protect, adminOnly);
-router.get("/stats", async (_req, res, next) => {
+
+// Admin dashboard statistics
+router.get("/stats", async (req, res, next) => {
   try {
-    const [users, items, lost, found, open, claims, pendingClaims] = await Promise.all([
-      User.countDocuments(), Item.countDocuments(), Item.countDocuments({ type: "lost" }),
-      Item.countDocuments({ type: "found" }), Item.countDocuments({ status: "open" }),
-      Claim.countDocuments(), Claim.countDocuments({ status: "pending" })
+    const [
+      users,
+      items,
+      lost,
+      found,
+      pendingClaims,
+      approvedClaims
+    ] = await Promise.all([
+      User.countDocuments(),
+      Item.countDocuments(),
+      Item.countDocuments({ type: "lost" }),
+      Item.countDocuments({ type: "found" }),
+      Claim.countDocuments({ status: "pending" }),
+      Claim.countDocuments({ status: "approved" })
     ]);
-    res.json({ success: true, stats: { users, items, lost, found, open, claims, pendingClaims } });
-  } catch (e) { next(e); }
+
+    res.json({
+      success: true,
+      stats: {
+        users,
+        items,
+        lost,
+        found,
+        pendingClaims,
+        approvedClaims
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
 });
-router.get("/items", async (_req, res, next) => {
-  try { res.json({ success: true, items: await Item.find().populate("createdBy", "name email").sort({ createdAt: -1 }) }); }
-  catch (e) { next(e); }
+
+// View all reported items
+router.get("/items", async (req, res, next) => {
+  try {
+    const items = await Item.find()
+      .populate("createdBy", "name email")
+      .populate("reportedBy", "name email")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, items });
+  } catch (error) {
+    next(error);
+  }
 });
-router.get("/claims", async (_req, res, next) => {
-  try { res.json({ success: true, claims: await Claim.find().populate("item").populate("claimant", "name email").sort({ createdAt: -1 }) }); }
-  catch (e) { next(e); }
+
+// View all claims
+router.get("/claims", async (req, res, next) => {
+  try {
+    const claims = await Claim.find()
+      .populate("item")
+      .populate("claimant", "name email")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, claims });
+  } catch (error) {
+    next(error);
+  }
 });
+
+// Update item status
 router.patch("/items/:id/status", async (req, res, next) => {
   try {
-    if (!["open", "claimed", "returned", "closed"].includes(req.body.status))
-      return res.status(400).json({ success: false, message: "Invalid item status" });
-    const item = await Item.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true, runValidators: true });
-    if (!item) return res.status(404).json({ success: false, message: "Item not found" });
+    const { status } = req.body;
+
+    if (!["active", "open", "claimed", "returned", "closed"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid item status"
+      });
+    }
+
+    const item = await Item.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true }
+    );
+
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found"
+      });
+    }
+
     res.json({ success: true, item });
-  } catch (e) { next(e); }
+  } catch (error) {
+    next(error);
+  }
 });
+
+// Delete item and its associated claims
 router.delete("/items/:id", async (req, res, next) => {
   try {
     const item = await Item.findByIdAndDelete(req.params.id);
-    if (!item) return res.status(404).json({ success: false, message: "Item not found" });
+
+    if (!item) {
+      return res.status(404).json({
+        success: false,
+        message: "Item not found"
+      });
+    }
+
     await Claim.deleteMany({ item: item._id });
-    res.json({ success: true, message: "Item and associated claims deleted" });
-  } catch (e) { next(e); }
+
+    res.json({
+      success: true,
+      message: "Item and associated claims deleted"
+    });
+  } catch (error) {
+    next(error);
+  }
 });
+
 module.exports = router;
->>>>>>> 81a83692f4469424ce8110b703d23c7e24ddba87

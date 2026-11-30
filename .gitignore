@@ -1,5 +1,11 @@
 node_modules/
 .env
+<<<<<<< HEAD
 .DS_Store
 uploads/*
 !uploads/.gitkeep
+=======
+uploads/*
+!uploads/.gitkeep
+.DS_Store
+>>>>>>> 81a83692f4469424ce8110b703d23c7e24ddba87

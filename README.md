@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # CampusFind — Campus Lost & Found Portal
 
 A responsive full-stack Lost and Found portal built with HTML5, CSS3, JavaScript ES6+, Node.js, Express and MongoDB. Includes JWT authentication, item listings, search/filter/date sorting, claims, user dashboard, admin statistics and a Postman collection.

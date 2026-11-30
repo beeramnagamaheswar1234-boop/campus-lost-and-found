@@ -1,4 +1,16 @@
+## 🌐 Live Application
 
+**CampusFind – Campus Lost & Found Portal**
+
+Visit our deployed application:
+
+🔗 **Live Website:** https://campus-lost-and-found-4yhg.onrender.com/
+
+CampusFind is a web-based platform that helps students report lost and found items, search for belongings, submit claims, and track recovery requests.
+
+**Technologies Used:** HTML, CSS, JavaScript, Node.js, Express.js, MongoDB.
+
+Developed as a Sai University project.
 # CampusFind — Campus Lost & Found Portal
 
 A responsive full-stack Lost and Found portal built with HTML5, CSS3, JavaScript ES6+, Node.js, Express and MongoDB. Includes JWT authentication, item listings, search/filter/date sorting, claims, user dashboard, admin statistics and a Postman collection.
